@@ -1,7 +1,7 @@
 // src/pages/CheckoutPage.tsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -14,24 +14,45 @@ import { useSelectedPickupPoint } from "../hooks/useSelectedPickupPoint";
 import { PageTransition } from "../components/PageTransition";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { PageHeader } from "../components/PageHeader";
-import { PickupSection } from "../components/checkout/PickupSection";
+import { DeliverySection } from "../components/checkout/DeliverySection";
 import { ContactsSection } from "../components/checkout/ContactsSection";
 import { PaymentSection } from "../components/checkout/PaymentSection";
 import { CheckoutSummary } from "../components/checkout/CheckoutSummary";
+import { CourierDetails } from "../components/checkout/CourierDetails";
+import { CourierSchedule } from "../components/checkout/CourierSchedule";
+
 import { createOrder } from "../api/orders";
 import { useCartStore } from "../store/cartStore";
 import { formatPickupAddress } from "../utils/formatPickupAddress";
+import { DEFAULT_COURIER_TIME_SLOT } from "../utils/dates";
+import type { OrderDelivery } from "../types/order";
 
 const CheckoutPage: React.FC = () => {
     const {
         control,
         handleSubmit,
-        formState: { isValid, isSubmitting },
+        formState: { isSubmitting },
     } = useForm<CheckoutFormValues>({
         resolver: zodResolver(checkoutSchema),
-        mode: "onChange",
-        defaultValues: { name: "", phone: "", email: "", paymentMethod: "saved-card" },
+        mode: "onSubmit",
+        reValidateMode: "onChange",
+        defaultValues: {
+            name: "",
+            phone: "",
+            email: "",
+            paymentMethod: "saved-card",
+            deliveryMethod: "pickup",
+            deliveryDate: "",
+            deliveryTimeSlot: DEFAULT_COURIER_TIME_SLOT,
+            deliveryComment: "",
+            city: "",
+            street: "",
+            house: "",
+            apartment: "",
+        },
     });
+
+    const deliveryMethod = useWatch({ control, name: "deliveryMethod" });
 
     const { lines, total, oldTotal } = useCartDetails();
     const { selected: pickupPoint } = useSelectedPickupPoint();
@@ -39,10 +60,37 @@ const CheckoutPage: React.FC = () => {
     const navigate = useNavigate();
     const clear = useCartStore((s) => s.clear);
 
-    const canPay = isValid && !isSubmitting && !!pickupPoint && lines.length > 0;
+    const hasDeliveryTarget = deliveryMethod === "courier" || !!pickupPoint;
+    const canPay = !isSubmitting && hasDeliveryTarget && lines.length > 0;
 
     const onSubmit = async (values: CheckoutFormValues) => {
-        if (!pickupPoint) return;
+        let delivery: OrderDelivery;
+
+        if (values.deliveryMethod === "courier") {
+            const address = [
+                values.city,
+                values.street,
+                `д. ${values.house}`,
+                values.apartment && `кв. ${values.apartment}`,
+            ]
+                .filter(Boolean)
+                .join(", ");
+            delivery = {
+                type: "courier", address, date: values.deliveryDate, timeSlot: values.deliveryTimeSlot,
+                comment: values.deliveryComment || undefined,
+            };
+        } else {
+            if (!pickupPoint) return;
+            delivery = {
+                type: "pickup",
+                point: {
+                    id: pickupPoint.id,
+                    name: pickupPoint.name,
+                    address: formatPickupAddress(pickupPoint),
+                    workingHours: pickupPoint.workingHours,
+                },
+            };
+        }
 
         const order = await createOrder({
             items: lines.map(({ product, color, quantity }) => ({
@@ -55,16 +103,10 @@ const CheckoutPage: React.FC = () => {
             total,
             contacts: { name: values.name, phone: values.phone, email: values.email },
             paymentMethod: values.paymentMethod,
-            pickupPoint: {
-                id: pickupPoint.id,
-                name: pickupPoint.name,
-                address: formatPickupAddress(pickupPoint),
-                workingHours: pickupPoint.workingHours,
-            },
+            delivery,
         });
 
         clear();
-        // replace, чтобы кнопка «назад» не возвращала на оформление с пустой корзиной
         navigate(`/order-success/${order.id}`, { replace: true });
     };
 
@@ -87,8 +129,14 @@ const CheckoutPage: React.FC = () => {
                         className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10"
                     >
                         <div className="flex w-full flex-1 flex-col gap-6 md:gap-8">
-                            <PickupSection />
+                            <DeliverySection control={control} />
                             <ContactsSection control={control} />
+                            {deliveryMethod === "courier" && (
+                                <>
+                                    <CourierDetails control={control} />
+                                    <CourierSchedule control={control} />
+                                </>
+                            )}
                             <PaymentSection control={control} />
                         </div>
 

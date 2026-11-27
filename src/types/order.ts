@@ -8,6 +8,12 @@ export interface OrderItem {
     quantity: number;
     colorName?: string;
 }
+export type OrderDelivery =
+    | {
+        type: "pickup";
+        point: { id: number; name: string; address: string; workingHours: string };
+    }
+    | { type: "courier"; address: string; date: string; timeSlot: string; comment?: string  };
 
 export interface Order {
     id: string;
@@ -17,10 +23,9 @@ export interface Order {
     total: number;
     contacts: { name: string; phone: string; email: string };
     paymentMethod: PaymentMethod;
-    pickupPoint: { id: number; name: string; address: string; workingHours: string };
-    readyFrom: string;       // ISO, начало окна готовности заказа
-    readyTo: string;         // ISO, конец окна
+    delivery: OrderDelivery;
+    dateFrom: string;
+    dateTo: string;
 }
 
-// то, что передаёт страница оформления; остальное проставляет createOrder
-export type NewOrder = Omit<Order, "id" | "number" | "createdAt" | "readyFrom" | "readyTo">;
+export type NewOrder = Omit<Order, "id" | "number" | "createdAt" | "dateFrom" | "dateTo">;

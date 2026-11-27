@@ -24,15 +24,26 @@ const getNextOrderNumber = (orders: Order[]): number =>
 export async function createOrder(draft: NewOrder): Promise<Order> {
     const orders = readOrders();
     const createdAt = new Date();
-    const { from, to } = getPickupReadyWindow(createdAt);
+
+    let from: Date;
+    let to: Date;
+
+    if (draft.delivery.type === "courier") {
+        from = new Date(`${draft.delivery.date}T00:00:00`);
+        to = from;
+    } else {
+        const window = getPickupReadyWindow(createdAt);
+        from = window.from;
+        to = window.to;
+    }
 
     const order: Order = {
         ...draft,
         id: generateId(),
         number: getNextOrderNumber(orders),
         createdAt: createdAt.toISOString(),
-        readyFrom: from.toISOString(),
-        readyTo: to.toISOString(),
+        dateFrom: from.toISOString(),
+        dateTo: to.toISOString(),
     };
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...orders, order]));
