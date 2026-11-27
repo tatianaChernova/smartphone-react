@@ -1,6 +1,8 @@
 // src/pages/CheckoutPage.tsx
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { checkoutSchema } from "../schemas/checkoutSchema";
@@ -16,12 +18,15 @@ import { PickupSection } from "../components/checkout/PickupSection";
 import { ContactsSection } from "../components/checkout/ContactsSection";
 import { PaymentSection } from "../components/checkout/PaymentSection";
 import { CheckoutSummary } from "../components/checkout/CheckoutSummary";
+import { createOrder } from "../api/orders";
+import { useCartStore } from "../store/cartStore";
+import { formatPickupAddress } from "../utils/formatPickupAddress";
 
 const CheckoutPage: React.FC = () => {
     const {
         control,
         handleSubmit,
-        formState: { isValid },
+        formState: { isValid, isSubmitting },
     } = useForm<CheckoutFormValues>({
         resolver: zodResolver(checkoutSchema),
         mode: "onChange",
@@ -31,11 +36,36 @@ const CheckoutPage: React.FC = () => {
     const { lines, total, oldTotal } = useCartDetails();
     const { selected: pickupPoint } = useSelectedPickupPoint();
 
-    const canPay = isValid && !!pickupPoint && lines.length > 0;
+    const navigate = useNavigate();
+    const clear = useCartStore((s) => s.clear);
 
-    // пока заглушка: на следующем шаге здесь будет создание заказа
-    const onSubmit = (values: CheckoutFormValues) => {
-        console.log({ ...values, pickupPointId: pickupPoint?.id, total });
+    const canPay = isValid && !isSubmitting && !!pickupPoint && lines.length > 0;
+
+    const onSubmit = async (values: CheckoutFormValues) => {
+        if (!pickupPoint) return;
+
+        const order = await createOrder({
+            items: lines.map(({ product, color, quantity }) => ({
+                productId: product.id,
+                name: product.name,
+                price: product.price,
+                quantity,
+                colorName: color?.name,
+            })),
+            total,
+            contacts: { name: values.name, phone: values.phone, email: values.email },
+            paymentMethod: values.paymentMethod,
+            pickupPoint: {
+                id: pickupPoint.id,
+                name: pickupPoint.name,
+                address: formatPickupAddress(pickupPoint),
+                workingHours: pickupPoint.workingHours,
+            },
+        });
+
+        clear();
+        // replace, чтобы кнопка «назад» не возвращала на оформление с пустой корзиной
+        navigate(`/order-success/${order.id}`, { replace: true });
     };
 
     return (
