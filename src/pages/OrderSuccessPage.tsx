@@ -8,9 +8,6 @@ import { formatPrice } from "../utils/formatPrice";
 
 import { PageTransition } from "../components/PageTransition";
 
-const catalogLinkClasses =
-    "px-4 py-2.5 rounded-lg font-medium text-white transition-colors duration-300 bg-custom-primary hover:bg-custom-secondary w-full sm:w-fit";
-
 const OrderSuccessPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const { order, loading } = useOrder(id);
