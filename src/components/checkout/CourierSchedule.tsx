@@ -14,7 +14,7 @@ interface Props {
 }
 
 const chipClasses =
-    "flex h-13 items-center rounded-lg border border-[#454545] px-4";
+    "flex h-13 items-center rounded-lg border px-4";
 
 export const CourierSchedule: React.FC<Props> = ({ control }) => {
     const { field: slot } = useController({ control, name: "deliveryTimeSlot" });
@@ -51,8 +51,8 @@ export const CourierSchedule: React.FC<Props> = ({ control }) => {
                                 onClick={() => deliveryDate.onChange(value)}
                                 aria-pressed={isSelected}
                                 className={`${chipClasses} justify-center ${isSelected
-                                        ? "border-custom-primary bg-custom-primary text-white"
-                                        : "bg-transparent"
+                                        ? "border-custom-accent bg-custom-accent"
+                                        : "border-custom-dark-grey bg-transparent hover:border-custom-primary"
                                     }`}
                             >
                                 {formatDeliveryDate(date)}
@@ -74,7 +74,7 @@ export const CourierSchedule: React.FC<Props> = ({ control }) => {
                     type="button"
                     onClick={() => setIsSlotModalOpen(true)}
                     aria-label={`Время доставки: ${slot.value}. Изменить`}
-                    className={`${chipClasses} w-40 justify-between text-left`}
+                    className={`${chipClasses} w-40 border-custom-accent bg-custom-accent justify-between text-left`}
                 >
                     <span>{slot.value}</span>
                     <BackIcon className="h-5 w-3 rotate-180" />

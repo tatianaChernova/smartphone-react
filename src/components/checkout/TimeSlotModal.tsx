@@ -18,11 +18,11 @@ export const TimeSlotModal: React.FC<Props> = ({ isOpen, value, onClose, onSelec
         className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg bg-custom-bg p-0 backdrop:bg-black/25"
     >
         <div className="p-4 md:p-6">
-            <h2 id="time-slot-title" className="mb-4 text-center text-xl">
+            <h2 id="time-slot-title" className="text-center text-xl">
                 Время доставки
             </h2>
 
-            <ul className="flex flex-col gap-3">
+            <ul className="mt-4 flex flex-col gap-3">
                 {COURIER_TIME_SLOTS.map((slot) => {
                     const isSelected = slot === value;
 
@@ -35,10 +35,10 @@ export const TimeSlotModal: React.FC<Props> = ({ isOpen, value, onClose, onSelec
                                     onSelect(slot);
                                     onClose();
                                 }}
-                                className={`w-full rounded-lg border p-4 text-left transition-colors ${
+                                className={`w-full rounded-lg border border-[#454545] p-4 text-left transition-colors ${
                                     isSelected
-                                        ? "border-custom-secondary"
-                                        : "border-custom-accent hover:border-custom-primary"
+                                        ? "border-custom-accent bg-custom-accent"
+                                        : "border-custom-dark-grey bg-transparent hover:border-custom-primary"
                                 }`}
                             >
                                 {slot}
