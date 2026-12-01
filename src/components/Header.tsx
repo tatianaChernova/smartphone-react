@@ -13,7 +13,7 @@ import { useCartStore } from "../store/cartStore";
 export default function Header() {
     const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
     return (
-        <header className="pb-4 pt-15 px-0 xl:px-6 md:py-3.5 border-b border-custom-light">
+        <header className="py-4 px-0 xl:px-6 md:py-3.5 border-b border-custom-light">
             <div className="container">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-6 lg:gap-22">
                     <a href="/" className="w-29.5 h-6">
@@ -71,7 +71,7 @@ export default function Header() {
                             </div>
                             <span className="text-[13px] sm:text-[14px] md:text-[16px]">Корзина</span>
                         </NavLink>
-                        <NavLink to="/profile" className={({ isActive }) =>
+                        <NavLink to="/profile/orders" className={({ isActive }) =>
                             `flex flex-col items-center justify-center gap-1 transition
                              ${isActive ? "text-custom-primary md:text-custom-dark-grey" : "text-custom-dark-grey"}`
                         }

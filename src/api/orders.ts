@@ -53,3 +53,7 @@ export async function createOrder(draft: NewOrder): Promise<Order> {
 export async function getOrder(id: string): Promise<Order | null> {
     return readOrders().find((order) => order.id === id) ?? null;
 }
+
+export async function getOrders(): Promise<Order[]> {
+    return [...readOrders()].sort((a, b) => b.number - a.number);
+}

@@ -23,11 +23,16 @@ import { CourierSchedule } from "../components/checkout/CourierSchedule";
 
 import { createOrder } from "../api/orders";
 import { useCartStore } from "../store/cartStore";
+import { useProfileStore } from "../store/profileStore";
 import { formatPickupAddress } from "../utils/formatPickupAddress";
 import { DEFAULT_COURIER_TIME_SLOT } from "../utils/dates";
 import type { OrderDelivery } from "../types/order";
 
 const CheckoutPage: React.FC = () => {
+    const profileName = useProfileStore((s) => s.name);
+    const profilePhone = useProfileStore((s) => s.phone);
+    const profileEmail = useProfileStore((s) => s.email);
+    const setProfile = useProfileStore((s) => s.setProfile);
     const {
         control,
         handleSubmit,
@@ -37,9 +42,9 @@ const CheckoutPage: React.FC = () => {
         mode: "onSubmit",
         reValidateMode: "onChange",
         defaultValues: {
-            name: "",
-            phone: "",
-            email: "",
+            name: profileName,
+            phone: profilePhone,
+            email: profileEmail,
             paymentMethod: "saved-card",
             deliveryMethod: "pickup",
             deliveryDate: "",
@@ -107,6 +112,9 @@ const CheckoutPage: React.FC = () => {
         });
 
         clear();
+        if (!profileName && !profilePhone && !profileEmail) {
+            setProfile({ name: values.name, phone: values.phone, email: values.email });
+        }
         navigate(`/order-success/${order.id}`, { replace: true });
     };
 

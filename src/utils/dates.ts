@@ -83,3 +83,7 @@ export const formatDateForOrder = (date: Date) => {
 
     return `${year}-${month}-${day}`;
 };
+
+const longDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+
+export const formatLongDate = (iso: string) => longDate.format(new Date(iso));

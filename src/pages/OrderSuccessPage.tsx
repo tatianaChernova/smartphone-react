@@ -26,6 +26,12 @@ const OrderSuccessPage: React.FC = () => {
                 >
                     Перейти в каталог
                 </Link>
+                <Link
+                    to="/profile/orders"
+                    className="px-4 py-2.5 rounded-lg font-medium border border-custom-primary text-custom-primary transition-colors duration-300 hover:bg-custom-primary hover:text-white w-full sm:w-fit"
+                >
+                    Мои заказы
+                </Link>
             </div>
         );
     }
@@ -58,6 +64,12 @@ const OrderSuccessPage: React.FC = () => {
                                 className="block w-full max-w-72 py-3 rounded-lg text-center text-white font-medium transition-colors duration-300 bg-custom-primary hover:bg-custom-secondary"
                             >
                                 Перейти в каталог
+                            </Link>
+                            <Link
+                                to="/profile/orders"
+                                className="px-4 py-2.5 rounded-lg font-medium border border-custom-primary text-custom-primary transition-colors duration-300 hover:bg-custom-primary hover:text-white w-full sm:w-fit"
+                            >
+                                Мои заказы
                             </Link>
                         </div>
                     </div>

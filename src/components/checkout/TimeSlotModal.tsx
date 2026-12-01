@@ -35,7 +35,7 @@ export const TimeSlotModal: React.FC<Props> = ({ isOpen, value, onClose, onSelec
                                     onSelect(slot);
                                     onClose();
                                 }}
-                                className={`w-full rounded-lg border border-[#454545] p-4 text-left transition-colors ${
+                                className={`w-full rounded-lg border border-custom-dark-grey p-4 text-left transition-colors ${
                                     isSelected
                                         ? "border-custom-accent bg-custom-accent"
                                         : "border-custom-dark-grey bg-transparent hover:border-custom-primary"
