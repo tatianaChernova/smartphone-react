@@ -1,11 +1,13 @@
 
 import logo from '/images/logo.png';
 import { NavLink } from "react-router-dom";
+
+import { SearchBar } from "./SearchBar";
+
 import { HomeIcon } from '../ui/icons/HomeIcon';
 import { CatalogIcon } from '../ui/icons/CatalogIcon'
 import { CartIcon } from '../ui/icons/CartIcon'
 import { ProfileIcon } from '../ui/icons/ProfileIcon';
-import { SearchIcon } from '../ui/icons/SearchIcon';
 import { HeartIcon } from '../ui/icons/HeartIcon';
 import { useCartStore } from "../store/cartStore";
 
@@ -19,16 +21,7 @@ export default function Header() {
                     <a href="/" className="w-29.5 h-6">
                         <img src={logo} alt="Логотип" />
                     </a>
-                    <div className="w-full h-10 flex flex-1 items-center bg-[#DEDEDE] rounded-lg overflow-hidden">
-                        <button className="pl-4">
-                            <SearchIcon className="w-5 h-5 color-[#454545]" />
-                        </button>
-                        <input
-                            type="text"
-                            placeholder="Поиск товаров..."
-                            className="flex-1 px-4 py-2 bg-[#DEDEDE] text-gray-900 outline-none"
-                        />
-                    </div>
+                    <SearchBar />
                     <div className="h-24 md:h-auto px-4 py-4 sm:px-7.5 sm:py-5 fixed z-10 bottom-0 left-0 w-full bg-white border-t border-custom-light flex justify-between gap-1 sm:gap-2 md:p-0 md:static md:w-auto md:border-0 md:bg-transparent md:justify-start md:gap-5">
                         <NavLink
                             to="/" end className={({ isActive }) =>

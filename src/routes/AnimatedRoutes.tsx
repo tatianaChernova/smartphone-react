@@ -8,11 +8,12 @@ import FavoritesPage from "./../pages/FavoritesPage";
 import CartPage from "./../pages/CartPage";
 import OrderSuccessPage from "../pages/OrderSuccessPage";
 import CheckoutPage from "./../pages/CheckoutPage";
+import SearchPage from "./../pages/SearchPage";
 import ProfilePage from "./../pages/ProfilePage";
-import {OrdersList} from "./../components/profile/OrdersList";
-import {PersonalDataForm} from "./../components/profile/PersonalDataForm";
+import { OrdersList } from "./../components/profile/OrdersList";
+import { PersonalDataForm } from "./../components/profile/PersonalDataForm";
 
-import { Navigate } from "react-router-dom";                          
+import { Navigate } from "react-router-dom";
 import NotFound from "./../pages/NotFound";
 
 export default function AnimatedRoutes() {
@@ -28,6 +29,7 @@ export default function AnimatedRoutes() {
         <Route path="/cart" element={<CartPage />} />
         <Route path="/order-success/:id" element={<OrderSuccessPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="/profile" element={<ProfilePage />}>
           <Route index element={<Navigate to="/profile/orders" replace />} />
           <Route path="orders" element={<OrdersList />} />
